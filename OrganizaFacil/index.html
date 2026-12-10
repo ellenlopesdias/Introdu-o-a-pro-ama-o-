@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrganizaFácil | Organize sua rotina</title>
+  <style>
+    :root {
+      --rosa: #d96f91;
+      --rosa-claro: #fff0f4;
+      --rosa-medio: #f8dce5;
+      --roxo: #79658f;
+      --texto: #302b35;
+      --cinza: #77717c;
+      --fundo: #faf8fb;
+      --branco: #ffffff;
+      --borda: #eee7ef;
+      --verde: #3f9677;
+      --sombra: 0 10px 30px rgba(75, 49, 77, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--texto);
+      background: var(--fundo);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .topo {
+      background: linear-gradient(120deg, #fff0f4, #f4eff9);
+      padding: 24px max(5%, calc((100% - 1180px) / 2));
+      border-bottom: 1px solid var(--borda);
+    }
+    .topo-conteudo {
+      max-width: 1180px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .marca { display: flex; align-items: center; gap: 12px; }
+    .icone-marca {
+      width: 48px; height: 48px; border-radius: 15px;
+      display: grid; place-items: center;
+      background: var(--rosa); color: white; font-size: 25px;
+      box-shadow: 0 6px 14px #d96f9140;
+    }
+    h1 { margin: 0; font-size: 27px; letter-spacing: -.7px; }
+    .subtitulo { margin: 5px 0 0; color: var(--cinza); font-size: 14px; }
+    .data-hoje { color: var(--roxo); font-weight: 600; font-size: 14px; }
+
+    .pagina {
+      max-width: 1180px;
+      margin: 30px auto;
+      padding: 0 22px 45px;
+      display: grid;
+      grid-template-columns: 255px minmax(0, 1fr);
+      gap: 25px;
+    }
+    .painel, .conteudo {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: 20px;
+      box-shadow: var(--sombra);
+    }
+    .painel { padding: 22px 16px; align-self: start; }
+    .titulo-lateral {
+      margin: 3px 10px 14px;
+      color: var(--cinza);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    .item-menu {
+      width: 100%; border: 0; background: transparent;
+      padding: 12px 13px; border-radius: 12px;
+      display: flex; align-items: center; gap: 11px;
+      text-align: left; color: #625b68; margin: 3px 0;
+      transition: .2s;
+    }
+    .item-menu:hover, .item-menu.ativo { background: var(--rosa-claro); color: #a7466a; }
+    .item-menu .simbolo { width: 22px; text-align: center; }
+    .contador {
+      margin-left: auto; min-width: 23px; text-align: center;
+      padding: 3px 6px; border-radius: 20px; background: #f1edf3;
+      font-size: 11px; color: var(--cinza);
+    }
+    .botao-nova-lista {
+      width: 100%; margin-top: 18px; padding: 11px;
+      border: 1px dashed #d9b6c4; border-radius: 12px;
+      color: #a7466a; background: #fff9fb; font-weight: 700;
+    }
+    .conteudo { padding: 27px; min-height: 570px; }
+    .cabecalho-conteudo {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 15px; margin-bottom: 23px;
+    }
+    h2 { margin: 0; font-size: 25px; }
+    .descricao { color: var(--cinza); margin: 7px 0 0; font-size: 14px; }
+    .botao-principal {
+      border: 0; border-radius: 12px; padding: 12px 17px;
+      background: var(--rosa); color: white; font-weight: 700;
+      box-shadow: 0 5px 12px #d96f9130;
+    }
+    .botao-principal:hover { background: #c85d80; }
+    .resumo {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 13px; margin-bottom: 24px;
+    }
+    .cartao-resumo {
+      padding: 16px; border-radius: 15px; background: #fbf8fc;
+      border: 1px solid var(--borda);
+    }
+    .cartao-resumo span { display: block; color: var(--cinza); font-size: 12px; }
+    .cartao-resumo strong { display: block; font-size: 25px; margin-top: 6px; }
+    .barra-titulo {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 8px 0 12px;
+    }
+    .barra-titulo h3 { margin: 0; font-size: 16px; }
+    .barra-titulo small { color: var(--cinza); }
+    .lista-tarefas { display: grid; gap: 10px; }
+    .tarefa {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px; border: 1px solid var(--borda);
+      border-radius: 14px; background: white;
+    }
+    .tarefa:hover { border-color: #e7bfd0; }
+    .tarefa input[type="checkbox"] {
+      width: 19px; height: 19px; accent-color: var(--rosa); flex-shrink: 0;
+    }
+    .dados-tarefa { flex: 1; min-width: 0; }
+    .nome-tarefa { font-weight: 650; overflow-wrap: anywhere; }
+    .detalhes {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      color: var(--cinza); font-size: 12px; margin-top: 5px;
+    }
+    .etiqueta {
+      background: var(--rosa-claro); color: #a7466a;
+      padding: 3px 8px; border-radius: 20px; font-size: 11px;
+    }
+    .concluida .nome-tarefa { text-decoration: line-through; color: #99919c; }
+    .acoes { display: flex; gap: 5px; }
+    .botao-icone {
+      border: 0; background: #f7f4f8; color: #756b7a;
+      border-radius: 9px; width: 34px; height: 34px;
+    }
+    .botao-icone:hover { background: var(--rosa-claro); color: #a7466a; }
+    .vazio {
+      padding: 45px 15px; text-align: center; color: var(--cinza);
+      border: 1px dashed #e5dce8; border-radius: 15px;
+    }
+    .vazio strong { display: block; color: var(--texto); margin-bottom: 6px; }
+    .filtro {
+      border: 1px solid var(--borda); border-radius: 10px;
+      padding: 9px 11px; color: var(--texto); background: white;
+    }
+    .linha-filtros { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+
+    .modal-fundo {
+      display: none; position: fixed; inset: 0; z-index: 5;
+      background: #21182780; padding: 18px;
+      align-items: center; justify-content: center;
+    }
+    .modal-fundo.aberto { display: flex; }
+    .modal {
+      background: white; width: min(100%, 460px); border-radius: 20px;
+      padding: 25px; box-shadow: 0 20px 60px #21182740;
+    }
+    .modal-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal h3 { margin: 0; font-size: 21px; }
+    .fechar { border: 0; background: #f5f1f6; border-radius: 50%; width: 32px; height: 32px; }
+    .campo { margin-bottom: 14px; }
+    .campo label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .campo input, .campo select {
+      width: 100%; padding: 11px 12px; border: 1px solid #e5dce8;
+      border-radius: 10px; outline: none; background: white;
+    }
+    .campo input:focus, .campo select:focus { border-color: var(--rosa); }
+    .botoes-modal { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+    .botao-secundario { border: 1px solid var(--borda); background: white; padding: 11px 15px; border-radius: 10px; }
+    .rodape { text-align: center; color: #9b929e; font-size: 12px; padding: 0 15px 25px; }
+
+    @media (max-width: 760px) {
+      .pagina { grid-template-columns: 1fr; margin-top: 18px; }
+      .painel { padding: 14px; }
+      .menu-listas { display: grid; grid-template-columns: repeat(2, 1fr); }
+      .titulo-lateral { margin-top: 8px; }
+      .botao-nova-lista { margin-top: 10px; }
+      .conteudo { padding: 20px 16px; }
+      .cabecalho-conteudo { flex-direction: column; }
+      .resumo { gap: 8px; }
+      .cartao-resumo { padding: 12px; }
+      .cartao-resumo strong { font-size: 21px; }
+      .data-hoje { display: none; }
+    }
+    @media (max-width: 430px) {
+      .topo { padding: 18px; }
+      h1 { font-size: 23px; }
+      .resumo { grid-template-columns: 1fr 1fr; }
+      .resumo .cartao-resumo:last-child { grid-column: span 2; }
+      .linha-filtros { flex-direction: column; }
+      .tarefa { gap: 8px; padding: 11px 9px; }
+      .acoes { gap: 2px; }
+      .botao-icone { width: 30px; height: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <div class="marca">
+        <div class="icone-marca">✓</div>
+        <div>
+          <h1>OrganizaFácil</h1>
+          <p class="subtitulo">Sua rotina em ordem, um passo de cada vez.</p>
+        </div>
+      </div>
+      <div class="data-hoje" id="dataHoje"></div>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <aside class="painel">
+      <p class="titulo-lateral">Menu principal</p>
+      <nav class="menu-listas" id="menuListas">
+        <button class="item-menu ativo" data-filtro="Todas"><span class="simbolo">▦</span> Minhas listas <span class="contador" id="totalTodas">0</span></button>
+        <button class="item-menu" data-filtro="Estudos"><span class="simbolo">📚</span> Estudos <span class="contador">•</span></button>
+        <button class="item-menu" data-filtro="Trabalho"><span class="simbolo">💼</span> Trabalho <span class="contador">•</span></button>
+        <button class="item-menu" data-filtro="Compras"><span class="simbolo">🛍️</span> Compras <span class="contador">•</span></button>
+        <button class="item-menu" data-filtro="Pessoal"><span class="simbolo">🌷</span> Tarefas pessoais <span class="contador">•</span></button>
+      </nav>
+      <button class="botao-nova-lista" id="abrirNovaLista">＋ Criar nova lista</button>
+    </aside>
+
+    <section class="conteudo">
+      <div class="cabecalho-conteudo">
+        <div>
+          <h2 id="tituloLista">Minhas listas</h2>
+          <p class="descricao" id="descricaoLista">Acompanhe suas tarefas e mantenha tudo organizado.</p>
+        </div>
+        <button class="botao-principal" id="abrirNovaTarefa">＋ Nova tarefa</button>
+      </div>
+
+      <section class="resumo" aria-label="Resumo das tarefas">
+        <div class="cartao-resumo"><span>Total de tarefas</span><strong id="numeroTotal">0</strong></div>
+        <div class="cartao-resumo"><span>Pendentes</span><strong id="numeroPendentes">0</strong></div>
+        <div class="cartao-resumo"><span>Concluídas</span><strong id="numeroConcluidas">0</strong></div>
+      </section>
+
+      <div class="linha-filtros">
+        <div class="barra-titulo"><h3>Lista de atividades</h3></div>
+        <select class="filtro" id="filtroStatus" aria-label="Filtrar tarefas">
+          <option value="Todas">Todas as tarefas</option>
+          <option value="Pendentes">Pendentes</option>
+          <option value="Concluidas">Concluídas</option>
+        </select>
+      </div>
+      <div class="lista-tarefas" id="listaTarefas"></div>
+    </section>
+  </main>
+
+  <footer class="rodape">OrganizaFácil • Planeje, organize e realize.</footer>
+
+  <div class="modal-fundo" id="modalTarefa">
+    <form class="modal" id="formTarefa">
+      <div class="modal-topo"><h3 id="tituloModalTarefa">Adicionar tarefa</h3><button type="button" class="fechar" data-fechar="modalTarefa">×</button></div>
+      <input type="hidden" id="idTarefa">
+      <div class="campo"><label for="nomeTarefa">Nome da tarefa</label><input id="nomeTarefa" type="text" placeholder="Ex.: Estudar para a prova" required maxlength="90"></div>
+      <div class="campo"><label for="categoriaTarefa">Categoria</label>
+        <select id="categoriaTarefa"><option>Estudos</option><option>Trabalho</option><option>Compras</option><option>Pessoal</option><option>Outros</option></select>
+      </div>
+      <div class="campo"><label for="prazoTarefa">Prazo</label><input id="prazoTarefa" type="date"></div>
+      <div class="botoes-modal"><button type="button" class="botao-secundario" data-fechar="modalTarefa">Cancelar</button><button class="botao-principal" type="submit">Salvar tarefa</button></div>
+    </form>
+  </div>
+
+  <div class="modal-fundo" id="modalLista">
+    <form class="modal" id="formLista">
+      <div class="modal-topo"><h3>Criar nova lista</h3><button type="button" class="fechar" data-fechar="modalLista">×</button></div>
+      <div class="campo"><label for="nomeLista">Nome da lista</label><input id="nomeLista" type="text" placeholder="Ex.: Atividades da faculdade" required maxlength="45"></div>
+      <div class="campo"><label for="categoriaLista">Categoria</label><select id="categoriaLista"><option>Estudos</option><option>Trabalho</option><option>Compras</option><option>Pessoal</option><option>Outros</option></select></div>
+      <div class="botoes-modal"><button type="button" class="botao-secundario" data-fechar="modalLista">Cancelar</button><button class="botao-principal" type="submit">Criar lista</button></div>
+    </form>
+  </div>
+
+  <script>
+    // Os dados ficam salvos no navegador usando localStorage.
+    let tarefas = JSON.parse(localStorage.getItem("organizaFacilTarefas")) || [
+      { id: 1, nome: "Revisar o conteúdo da prova", categoria: "Estudos", prazo: "", concluida: false },
+      { id: 2, nome: "Organizar os materiais escolares", categoria: "Estudos", prazo: "", concluida: true },
+      { id: 3, nome: "Comprar itens que estão faltando", categoria: "Compras", prazo: "", concluida: false }
+    ];
+    let listasPersonalizadas = JSON.parse(localStorage.getItem("organizaFacilListas")) || [];
+    let filtroAtual = "Todas";
+
+    const elemento = (id) => document.getElementById(id);
+
+    function salvarDados() {
+      localStorage.setItem("organizaFacilTarefas", JSON.stringify(tarefas));
+      localStorage.setItem("organizaFacilListas", JSON.stringify(listasPersonalizadas));
+    }
+
+    function formatarData(data) {
+      if (!data) return "Sem prazo definido";
+      const partes = data.split("-");
+      return `Prazo: ${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    // listarTarefas() usa laço for...of para percorrer todas as tarefas.
+    function listarTarefas() {
+      const area = elemento("listaTarefas");
+      area.innerHTML = "";
+      let quantidade = 0;
+
+      for (const tarefa of tarefas) {
+        const pertenceAoFiltro = filtroAtual === "Todas" || tarefa.categoria === filtroAtual;
+        const statusSelecionado = elemento("filtroStatus").value;
+        const pertenceAoStatus = statusSelecionado === "Todas" ||
+          (statusSelecionado === "Pendentes" && !tarefa.concluida) ||
+          (statusSelecionado === "Concluidas" && tarefa.concluida);
+
+        if (pertenceAoFiltro && pertenceAoStatus) {
+          quantidade++;
+          const artigo = document.createElement("article");
+          artigo.className = `tarefa ${tarefa.concluida ? "concluida" : ""}`;
+          artigo.innerHTML = `
+            <input type="checkbox" aria-label="Marcar tarefa como concluída" ${tarefa.concluida ? "checked" : ""} onchange="marcarConcluida(${tarefa.id})">
+            <div class="dados-tarefa">
+              <div class="nome-tarefa">${escaparHTML(tarefa.nome)}</div>
+              <div class="detalhes"><span class="etiqueta">${escaparHTML(tarefa.categoria)}</span><span>${formatarData(tarefa.prazo)}</span></div>
+            </div>
+            <div class="acoes">
+              <button class="botao-icone" title="Editar tarefa" aria-label="Editar tarefa" onclick="editarTarefa(${tarefa.id})">✎</button>
+              <button class="botao-icone" title="Excluir tarefa" aria-label="Excluir tarefa" onclick="excluirTarefa(${tarefa.id})">⌫</button>
+            </div>`;
+          area.appendChild(artigo);
+        }
+      }
+
+      if (quantidade === 0) {
+        area.innerHTML = '<div class="vazio"><strong>Nenhuma tarefa encontrada.</strong>Adicione uma tarefa ou escolha outro filtro.</div>';
+      }
+      atualizarResumo();
+      atualizarContadores();
+    }
+
+    function escaparHTML(texto) {
+      return texto.replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[caractere]);
+    }
+
+    // adicionarTarefa() inclui uma nova atividade no vetor de tarefas.
+    function adicionarTarefa(nome, categoria, prazo) {
+      const novaTarefa = { id: Date.now(), nome, categoria, prazo, concluida: false };
+      tarefas.push(novaTarefa);
+      salvarDados();
+      listarTarefas();
+    }
+
+    // editarTarefa() procura a tarefa pelo identificador e preenche o formulário.
+    function editarTarefa(id) {
+      const tarefa = tarefas.find(item => item.id === id);
+      if (!tarefa) return;
+      elemento("idTarefa").value = tarefa.id;
+      elemento("nomeTarefa").value = tarefa.nome;
+      elemento("categoriaTarefa").value = tarefa.categoria;
+      elemento("prazoTarefa").value = tarefa.prazo;
+      elemento("tituloModalTarefa").textContent = "Editar tarefa";
+      abrirModal("modalTarefa");
+    }
+
+    // excluirTarefa() remove a tarefa escolhida depois da confirmação.
+    function excluirTarefa(id) {
+      const confirmar = confirm("Deseja realmente excluir esta tarefa?");
+      if (!confirmar) return;
+      tarefas = tarefas.filter(item => item.id !== id);
+      salvarDados();
+      listarTarefas();
+    }
+
+    // marcarConcluida() alterna o estado da tarefa.
+    function marcarConcluida(id) {
+      for (let i = 0; i < tarefas.length; i++) {
+        if (tarefas[i].id === id) {
+          tarefas[i].concluida = !tarefas[i].concluida;
+          break;
+        }
+      }
+      salvarDados();
+      listarTarefas();
+    }
+
+    // organizarCategorias() atualiza o título e mostra apenas a categoria selecionada.
+    function organizarCategorias(categoria) {
+      filtroAtual = categoria;
+      elemento("tituloLista").textContent = categoria === "Todas" ? "Minhas listas" : categoria;
+      elemento("descricaoLista").textContent = categoria === "Todas"
+        ? "Acompanhe suas tarefas e mantenha tudo organizado."
+        : `Visualize e organize suas atividades de ${categoria.toLowerCase()}.`;
+      for (const botao of document.querySelectorAll(".item-menu")) {
+        botao.classList.toggle("ativo", botao.dataset.filtro === categoria);
+      }
+      listarTarefas();
+    }
+
+    // criarLista() cria um atalho de categoria no menu lateral.
+    function criarLista(nome, categoria) {
+      listasPersonalizadas.push({ nome, categoria });
+      salvarDados();
+      renderizarListasPersonalizadas();
+      organizarCategorias(categoria);
+    }
+
+    // renderizarListasPersonalizadas() usa forEach para criar os botões das listas extras.
+    function renderizarListasPersonalizadas() {
+      const menu = elemento("menuListas");
+      for (const lista of menu.querySelectorAll(".personalizada")) lista.remove();
+
+      listasPersonalizadas.forEach((lista, indice) => {
+        const botao = document.createElement("button");
+        botao.className = "item-menu personalizada";
+        botao.innerHTML = `<span class="simbolo">📌</span>${escaparHTML(lista.nome)}<span class="contador">${tarefas.filter(t => t.categoria === lista.categoria).length}</span>`;
+        botao.addEventListener("click", () => organizarCategorias(lista.categoria));
+        menu.appendChild(botao);
+      });
+    }
+
+    function atualizarResumo() {
+      const total = tarefas.length;
+      let concluidas = 0;
+      // Laço for para contar quantas tarefas foram concluídas.
+      for (let i = 0; i < tarefas.length; i++) {
+        if (tarefas[i].concluida) concluidas++;
+      }
+      elemento("numeroTotal").textContent = total;
+      elemento("numeroConcluidas").textContent = concluidas;
+      elemento("numeroPendentes").textContent = total - concluidas;
+    }
+
+    function atualizarContadores() {
+      elemento("totalTodas").textContent = tarefas.length;
+      for (const botao of document.querySelectorAll(".item-menu[data-filtro]")) {
+        const categoria = botao.dataset.filtro;
+        if (categoria !== "Todas") {
+          const contador = botao.querySelector(".contador");
+          contador.textContent = tarefas.filter(t => t.categoria === categoria).length;
+        }
+      }
+    }
+
+    function abrirModal(id) { elemento(id).classList.add("aberto"); }
+    function fecharModal(id) { elemento(id).classList.remove("aberto"); }
+
+    elemento("abrirNovaTarefa").addEventListener("click", () => {
+      elemento("formTarefa").reset();
+      elemento("idTarefa").value = "";
+      elemento("tituloModalTarefa").textContent = "Adicionar tarefa";
+      if (["Estudos", "Trabalho", "Compras", "Pessoal"].includes(filtroAtual)) {
+        elemento("categoriaTarefa").value = filtroAtual;
+      }
+      abrirModal("modalTarefa");
+    });
+    elemento("abrirNovaLista").addEventListener("click", () => abrirModal("modalLista"));
+
+    elemento("formTarefa").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const id = Number(elemento("idTarefa").value);
+      const nome = elemento("nomeTarefa").value.trim();
+      const categoria = elemento("categoriaTarefa").value;
+      const prazo = elemento("prazoTarefa").value;
+      if (!nome) return;
+
+      if (id) {
+        const tarefa = tarefas.find(item => item.id === id);
+        if (tarefa) Object.assign(tarefa, { nome, categoria, prazo });
+      } else {
+        adicionarTarefa(nome, categoria, prazo);
+      }
+      salvarDados();
+      fecharModal("modalTarefa");
+      listarTarefas();
+    });
+
+    elemento("formLista").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const nome = elemento("nomeLista").value.trim();
+      const categoria = elemento("categoriaLista").value;
+      if (nome) criarLista(nome, categoria);
+      elemento("formLista").reset();
+      fecharModal("modalLista");
+    });
+
+    elemento("menuListas").addEventListener("click", (evento) => {
+      const botao = evento.target.closest("[data-filtro]");
+      if (botao) organizarCategorias(botao.dataset.filtro);
+    });
+    elemento("filtroStatus").addEventListener("change", listarTarefas);
+
+    for (const botao of document.querySelectorAll("[data-fechar]")) {
+      botao.addEventListener("click", () => fecharModal(botao.dataset.fechar));
+    }
+    for (const modal of document.querySelectorAll(".modal-fundo")) {
+      modal.addEventListener("click", evento => {
+        if (evento.target === modal) fecharModal(modal.id);
+      });
+    }
+
+    elemento("dataHoje").textContent = new Date().toLocaleDateString("pt-BR", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric"
+    });
+
+    renderizarListasPersonalizadas();
+    listarTarefas();
+  </script>
+</body>
+</html>
